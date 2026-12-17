@@ -23,7 +23,6 @@ public interface ElevatorIO {
         public double currentPosition = 0.0;
         public double targetPosition = 0.0;
         public Voltage voltage = Volts.zero();
-        public Current stator = Amps.zero();
         public Current supply = Amps.zero();
         public Temperature temp = Celsius.zero();
     }

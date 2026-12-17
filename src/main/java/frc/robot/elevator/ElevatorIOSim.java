@@ -12,10 +12,6 @@ import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.LinearAcceleration;
-import edu.wpi.first.units.measure.Temperature;
-import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 
 public class ElevatorIOSim implements ElevatorIO {
@@ -36,7 +32,7 @@ public class ElevatorIOSim implements ElevatorIO {
     
 
     public ElevatorIOSim() {
-        sim = new DCMotorSim(LinearSystemId.createDCMotorSystem(DCMotor.getNEO(1), 0.04, 1.0), DCMotor.getNEO(1));
+        sim = new DCMotorSim(LinearSystemId.createDCMotorSystem(DCMotor.getNEO(2), 0.04, 1.0), DCMotor.getNEO(2));
         controller = new ProfiledPIDController(kP, kI, kD, new Constraints(maxVel, maxAccel));
     }
 
@@ -53,13 +49,14 @@ public class ElevatorIOSim implements ElevatorIO {
         controller.setPID(kP, kI, kD);
         controller.setConstraints(new Constraints(maxVel, maxAccel));
 
+        sim.setInputVoltage(controller.calculate(sim.getAngularPositionRad()));
+
         inputs.connected = true;
         inputs.velocity = MetersPerSecond.zero();
         inputs.accel = MetersPerSecondPerSecond.zero();
         inputs.currentPosition = 0.0;
         inputs.targetPosition = targetPosition;
         inputs.voltage = Volts.zero();
-        inputs.stator = Amps.zero();
         inputs.supply = Amps.zero();
         inputs.temp = Celsius.zero();
     }
@@ -67,5 +64,6 @@ public class ElevatorIOSim implements ElevatorIO {
     @Override
     public void setTargetPosition(double setpoint) {
         targetPosition = setpoint;
+        controller.setGoal(targetPosition);
     }
 }
